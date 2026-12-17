@@ -65,19 +65,42 @@ The SQL notebook creates `fmcg.gold.vw_fact_orders_enriched` by joining the Gold
 `total_amount_inr = sold_quantity × price_inr`
 
 ### 5. BI dashboard
-`FMCG BI 360.lvdash.json` is the exported Databricks AI/BI dashboard definition. Its **Sales** page contains:
 
-- A `Sales Insights` page header.
-- Two counter tiles aggregating total revenue (`SUM(total_amount_inr)`) and sold quantity (`SUM(sold_quantity)`). In the current export their display captions are the generic defaults `Bar` and `Bar 1`; rename these in Databricks to make the KPI labels clear.
-- Four interactive filters: Year, Quarter, Month, and Channel.
-- A revenue-by-channel pie chart.
-- A top-10-products-by-revenue bar chart.
-- A monthly-revenue area chart (month names ordered January–December).
-- A customer-performance table showing customer, quantity, and revenue.
-- A top-10-variants-by-revenue bar chart.
-- A product price-versus-quantity scatter/bubble chart, using average price (INR) on the horizontal axis, total quantity on the vertical axis, and revenue for bubble size.
+The repository includes the exported Databricks AI/BI dashboard definition, `FMCG BI 360.lvdash.json`, plus rendered screenshots from the **Sales Insights** page.
 
-The dashboard queries use the Gold analytical view `fmcg.gold.vw_fact_orders_enriched` (with separate SQL datasets for the top-products, top-variants, and product price/quantity visuals). Import the definition into a compatible Databricks workspace and reconnect it to the Gold analytical view. The JSON file is a dashboard definition, not a hosted dashboard or rendered screenshot.
+#### Dashboard screenshots
+
+![Sales Insights dashboard overview](screenshots/sales-insights-overview.webp)
+
+*Overview: global filters, KPI cards, revenue by channel, and top 10 products.*
+
+![Revenue trend and customer/product performance](screenshots/sales-insights-trends-customers.webp)
+
+*Revenue by month, customer performance table, and top 10 variants.*
+
+![Product price versus quantity](screenshots/sales-insights-product-analysis.webp)
+
+*Product-level scatter/bubble analysis: average price (INR) versus total quantity, with bubble size representing total revenue.*
+
+#### KPI snapshot
+
+The uploaded dashboard screenshots show the following displayed values with the Year, Quarter, Month, and Channel filters set to **All**:
+
+| KPI | Displayed value |
+|---|---:|
+| Total Revenue | 119.9B |
+| Total Quantity | 39M |
+| Total Orders | 101.2K |
+| Unique Customers | 53 |
+| Unique Products | 133 |
+| Average Price (INR) | 4.1K |
+
+The monthly revenue chart displays these rounded values: January 6.2B, February 6.6B, March 4.6B, April 5.2B, May 5.4B, June 6.6B, July 6.4B, August 6.2B, September 12.9B, October 17.3B, November 20.8B, and December 21.8B. These are the compact, rounded values visible in the screenshot, not unrounded source totals.
+
+Other visuals include revenue by channel, top 10 products by total revenue, customer performance, top 10 variants by revenue, and product price versus quantity.
+
+**Export synchronization note:** the screenshots show six KPI cards, including Total Orders, Unique Customers, Unique Products, and Average Price. The checked `FMCG BI 360.lvdash.json` export contains an older Sales page layout with only two counter widgets. Re-export the latest dashboard definition from Databricks and replace the JSON file so the importable dashboard matches these screenshots. The screenshots document the rendered dashboard; the JSON file is its importable configuration, not a hosted dashboard.
+
 
 ## Technology stack
 
