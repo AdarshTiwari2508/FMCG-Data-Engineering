@@ -1,47 +1,104 @@
 # FMCG Data Engineering Project
 
-An end-to-end FMCG data engineering project implemented in Databricks using PySpark, Delta Lake, and SQL. The project organizes data processing into Bronze, Silver, and Gold layers and includes dimension processing, full and incremental fact loading, a denormalized analytical view, and a Databricks AI/BI dashboard definition.
+An end-to-end FMCG data engineering pipeline built with **Databricks, PySpark, Delta Lake, and SQL**. The project ingests customer, product, pricing, and order data; processes it through Bronze, Silver, and Gold layers; supports full and incremental order loads; and prepares an enriched analytical view for BI reporting.
 
-## Repository contents
+## Project architecture
 
-The original Databricks export is included in [fmcg_project_source.zip](./fmcg_project_source.zip).
+```mermaid
+flowchart TD
+    A["Source CSV files in S3"] --> B["Bronze: raw Delta tables"]
+    B --> C["Silver: cleaning and standardization"]
+    C --> D["Gold: dimension and fact tables"]
+    D --> E["Enriched Gold SQL view"]
+    E --> F["Databricks AI/BI dashboard"]
+    G["Full order load"] --> B
+    H["Incremental order load"] --> B
+```
 
-The archive contains:
+The notebooks use a Medallion-style layout:
+- **Bronze** stores ingested source data in Delta tables and captures file metadata and read timestamps.
+- **Silver** applies data-quality and standardization logic.
+- **Gold** publishes curated dimension and fact tables for analytics.
 
-- `01_setup/`: catalog/schema setup, shared schema utilities, and monthly date-dimension creation.
-- `02_dimension_data_processing/`: customer, product, and gross-pricing dimension processing notebooks.
-- `03_fact_data_processing/`: full-load and incremental-load fact processing notebooks.
-- `FMCG BI 360.lvdash.json`: Databricks dashboard definition.
-- `denormalized_table query_fmcg.dbquery.ipynb`: SQL notebook that creates `fmcg.gold.vw_fact_orders_enriched`.
+## Repository structure
 
-## Pipeline overview
+```text
+FMCG-Data-Engineering/
+├── 01_setup/
+│   ├── setup_catalog.py
+│   ├── utilities.py
+│   └── dim_date_table_creation.py
+├── 02_dimension_data_processing/
+│   ├── 01_customer_data_processing.py
+│   ├── 2_products_data_processing.py
+│   └── 3_pricing_data_processing.py
+├── 03_fact_data_processing/
+│   ├── 1_full_load_fact.py
+│   └── 2_incremental_load_fact.py
+├── denormalized_table query_fmcg.dbquery.ipynb
+├── FMCG BI 360.lvdash.json
+├── fmcg_project_source.zip
+└── README.md
+```
 
-1. **Setup:** creates the `fmcg` catalog and Bronze, Silver, and Gold schemas.
-2. **Dimension processing:** reads customer, product, and gross-price CSV inputs and applies transformations into Delta tables.
-3. **Fact processing:** includes separate full-load and incremental-load workflows for order facts. The notebooks use Delta Lake tables and enable Change Data Feed on relevant writes.
-4. **Analytics:** builds an enriched Gold view by joining fact orders with date, customer, product, and gross-price dimensions.
-5. **Dashboard:** the exported `.lvdash.json` file contains the Databricks dashboard configuration.
+## Pipeline components
 
-## Technology
+### 1. Setup
+- Creates the `fmcg` catalog and the `bronze`, `silver`, and `gold` schemas.
+- Defines shared schema-name variables.
+- Generates a monthly date dimension with date key, year, month, quarter, and year-quarter attributes.
+
+### 2. Dimension processing
+- **Customers:** removes duplicate customer IDs, trims and title-cases names, standardizes city values, applies selected city corrections, and creates customer attributes such as market, platform, and channel.
+- **Products:** removes duplicate product IDs, standardizes category and product naming, derives division and variant attributes, and generates a deterministic product code.
+- **Gross pricing:** parses month values in multiple date formats, validates and normalizes gross prices, joins pricing records to products, and prepares year-based pricing attributes.
+
+The dimension notebooks write Bronze and Silver Delta tables, create Gold staging tables, and merge the curated records into parent Gold dimensions.
+
+### 3. Fact processing
+- **Full load:** processes the available order data, applies cleansing and deduplication, enriches orders with product codes, and publishes fact data.
+- **Incremental load:** reads new CSV files from a landing path, appends them to Bronze, stages the incoming batch, moves processed files, applies transformations, and uses Delta Lake `MERGE` operations to upsert Silver and Gold data.
+- Both workflows aggregate child-level order quantities to a monthly grain by date, product, and customer before merging into the parent Gold fact table.
+
+### 4. Analytical SQL view
+The SQL notebook creates `fmcg.gold.vw_fact_orders_enriched` by joining the Gold fact table with date, customer, product, and gross-price dimensions. It exposes descriptive attributes and calculates:
+
+`total_amount_inr = sold_quantity × price_inr`
+
+### 5. BI dashboard
+`FMCG BI 360.lvdash.json` is the exported Databricks AI/BI dashboard definition. Import/open it in a compatible Databricks workspace to view the dashboard; the JSON file alone is not a hosted dashboard.
+
+## Technology stack
 
 - Databricks
 - Apache Spark / PySpark
 - Delta Lake
-- SQL
+- Spark SQL
 - Databricks AI/BI Dashboards
+- Amazon S3 (source file location used in the exported notebooks)
 
-## Before running
+## Run order
 
-The notebooks were exported from a Databricks workspace and may need environment-specific updates:
+1. Configure the Databricks workspace, compute, catalog permissions, and source storage paths.
+2. Run `01_setup/setup_catalog.py`.
+3. Run `01_setup/dim_date_table_creation.py`.
+4. Run customer and product dimension processing.
+5. Run gross-price processing after the product Silver table is available.
+6. Run either the full order load for an initial load or the incremental order load for new files.
+7. Run the denormalized SQL notebook to create the enriched view.
+8. Import the dashboard definition into Databricks and configure its data connections as needed.
 
-- Update the shared utilities `%run` path to the location where you place `01_setup/utilities` in your workspace.
-- Configure the source storage paths and ensure the cluster or serverless compute has the required permissions.
-- Create or select the required catalog and schemas.
-- Confirm source CSV files and expected columns are available before running the notebooks.
-- Run setup first, then dimension processing, then fact processing, and finally the analytical SQL/dashboard steps.
+## Configuration before running
 
-The source notebooks reference an S3 input location and the `fmcg` catalog. Replace these with your own environment values where required.
+The exported notebooks contain workspace- and environment-specific references. Update these for your own Databricks setup:
 
-## Notes
+- The `%run` references currently point to a specific Databricks workspace user path. Update them to the location of `01_setup/utilities` in your workspace.
+- The notebooks reference an S3 source path. Configure the correct bucket, landing/processed folders, and access permissions.
+- Confirm the expected CSV files and columns are available.
+- Ensure the required parent Gold dimension and fact tables exist before running the merge steps.
 
-This repository contains exported project code and dashboard configuration. It does not include the underlying source CSV datasets or live Databricks workspace resources. Dashboard rendering and pipeline execution require a suitably configured Databricks environment.
+## Data and execution notes
+
+- The source CSV datasets and live Databricks workspace resources are not included in this repository.
+- The notebooks are exported source code; execution depends on compatible Databricks compute, permissions, storage, schemas, and input data.
+- The ZIP archive is retained as the original Databricks export alongside the extracted, browsable files.
