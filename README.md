@@ -99,7 +99,7 @@ The monthly revenue chart displays these rounded values: January 6.2B, February 
 
 Other visuals include revenue by channel, top 10 products by total revenue, customer performance, top 10 variants by revenue, and product price versus quantity.
 
-**Export synchronization note:** the screenshots show six KPI cards, including Total Orders, Unique Customers, Unique Products, and Average Price. The checked `FMCG BI 360.lvdash.json` export contains an older Sales page layout with only two counter widgets. Re-export the latest dashboard definition from Databricks and replace the JSON file so the importable dashboard matches these screenshots. The screenshots document the rendered dashboard; the JSON file is its importable configuration, not a hosted dashboard.
+**Live dashboard:** [Open FMCG BI 360 – Sales Insights](https://dbc-70aed33b-6282.cloud.databricks.com/dashboardsv3/01f177d859ec1006a1e38420a73fe58a/published?o=7474644134423094). The JSON export in this repository now includes the complete Sales page layout with all six KPI cards and the associated filters and visualizations.
 
 
 ## Technology stack
