@@ -65,7 +65,19 @@ The SQL notebook creates `fmcg.gold.vw_fact_orders_enriched` by joining the Gold
 `total_amount_inr = sold_quantity × price_inr`
 
 ### 5. BI dashboard
-`FMCG BI 360.lvdash.json` is the exported Databricks AI/BI dashboard definition. It includes KPI tiles for revenue, quantity, and average price; Year, Quarter, Month, and Channel filters; and visualizations for revenue by channel, top products, monthly revenue, customer performance, top variants, and product price versus quantity. Import it into a compatible Databricks workspace and reconnect it to the Gold analytical view. The JSON file is a dashboard definition, not a hosted dashboard or screenshot.
+`FMCG BI 360.lvdash.json` is the exported Databricks AI/BI dashboard definition. Its **Sales** page contains:
+
+- A `Sales Insights` page header.
+- Two counter tiles aggregating total revenue (`SUM(total_amount_inr)`) and sold quantity (`SUM(sold_quantity)`). In the current export their display captions are the generic defaults `Bar` and `Bar 1`; rename these in Databricks to make the KPI labels clear.
+- Four interactive filters: Year, Quarter, Month, and Channel.
+- A revenue-by-channel pie chart.
+- A top-10-products-by-revenue bar chart.
+- A monthly-revenue area chart (month names ordered January–December).
+- A customer-performance table showing customer, quantity, and revenue.
+- A top-10-variants-by-revenue bar chart.
+- A product price-versus-quantity scatter/bubble chart, using average price (INR) on the horizontal axis, total quantity on the vertical axis, and revenue for bubble size.
+
+The dashboard queries use the Gold analytical view `fmcg.gold.vw_fact_orders_enriched` (with separate SQL datasets for the top-products, top-variants, and product price/quantity visuals). Import the definition into a compatible Databricks workspace and reconnect it to the Gold analytical view. The JSON file is a dashboard definition, not a hosted dashboard or rendered screenshot.
 
 ## Technology stack
 
