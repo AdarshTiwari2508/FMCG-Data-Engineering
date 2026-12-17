@@ -37,7 +37,6 @@ FMCG-Data-Engineering/
 │   └── 2_incremental_load_fact.py
 ├── denormalized_table query_fmcg.dbquery.ipynb
 ├── FMCG BI 360.lvdash.json
-├── fmcg_project_source.zip
 └── README.md
 ```
 
@@ -66,7 +65,7 @@ The SQL notebook creates `fmcg.gold.vw_fact_orders_enriched` by joining the Gold
 `total_amount_inr = sold_quantity × price_inr`
 
 ### 5. BI dashboard
-`FMCG BI 360.lvdash.json` is the exported Databricks AI/BI dashboard definition. Import/open it in a compatible Databricks workspace to view the dashboard; the JSON file alone is not a hosted dashboard.
+`FMCG BI 360.lvdash.json` is the exported Databricks AI/BI dashboard definition. It includes KPI tiles for revenue, quantity, and average price; Year, Quarter, Month, and Channel filters; and visualizations for revenue by channel, top products, monthly revenue, customer performance, top variants, and product price versus quantity. Import it into a compatible Databricks workspace and reconnect it to the Gold analytical view. The JSON file is a dashboard definition, not a hosted dashboard or screenshot.
 
 ## Technology stack
 
@@ -92,8 +91,8 @@ The SQL notebook creates `fmcg.gold.vw_fact_orders_enriched` by joining the Gold
 
 The exported notebooks contain workspace- and environment-specific references. Update these for your own Databricks setup:
 
-- The `%run` references currently point to a specific Databricks workspace user path. Update them to the location of `01_setup/utilities` in your workspace.
-- The notebooks reference an S3 source path. Configure the correct bucket, landing/processed folders, and access permissions.
+- The dimension and fact notebooks use the relative `%run ../01_setup/utilities` reference. Preserve the repository folder layout when importing notebooks into Databricks.
+- The notebooks expose a `source_bucket` widget (default: `your-bucket-name`). Set it to your actual S3 bucket name and confirm the landing/processed folder layout and access permissions.
 - Confirm the expected CSV files and columns are available.
 - Ensure the required parent Gold dimension and fact tables exist before running the merge steps.
 
@@ -101,4 +100,4 @@ The exported notebooks contain workspace- and environment-specific references. U
 
 - The source CSV datasets and live Databricks workspace resources are not included in this repository.
 - The notebooks are exported source code; execution depends on compatible Databricks compute, permissions, storage, schemas, and input data.
-- The ZIP archive is retained as the original Databricks export alongside the extracted, browsable files.
+- The Python and SQL source files are included individually so reviewers can inspect the implementation directly on GitHub.
