@@ -4,7 +4,7 @@ from delta.tables import DeltaTable
 
 # COMMAND ----------
 
-# MAGIC %run /Workspace/Users/adarsh.tiwari2508@gmail.com/fmcg_project/01_setup/utilities
+# MAGIC %run ../01_setup/utilities
 
 # COMMAND ----------
 
@@ -19,8 +19,10 @@ dbutils.widgets.text('data_source','customers','Data Source')
 
 catalog=dbutils.widgets.get('catalog')
 data_source=dbutils.widgets.get('data_source')
+dbutils.widgets.text("source_bucket", "your-bucket-name", "S3 Source Bucket")
+source_bucket = dbutils.widgets.get("source_bucket")
 
-base_path= f's3://sportsbar-fmcg-project/{data_source}/*.csv'
+base_path= f's3://{source_bucket}/{data_source}/*.csv'
 print(base_path)
 
 # COMMAND ----------
